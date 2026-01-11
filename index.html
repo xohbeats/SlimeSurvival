@@ -14,19 +14,22 @@
             --ui-bg: rgba(10, 10, 30, 0.95);
         }
 
-        body { 
+        /* Prevent all scrolling and bouncing on mobile */
+        html, body { 
             margin: 0; 
             padding: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden; 
             background: #0a0a1a; 
             font-family: 'Segoe UI', system-ui, sans-serif; 
             color: white; 
-            touch-action: none; 
+            touch-action: none; /* Critical: Disables browser pan/zoom */
             -webkit-user-select: none;
             user-select: none;
+            position: fixed; /* Lock viewport */
         }
 
-        /* The Cyber Sunset Background */
         #sunset-bg {
             position: fixed;
             inset: 0;
@@ -47,9 +50,13 @@
             filter: blur(2px);
         }
 
-        canvas { display: block; z-index: 1; touch-action: none; }
+        canvas { 
+            display: block; 
+            z-index: 1; 
+            touch-action: none;
+            cursor: none;
+        }
 
-        /* UI Overlays */
         .overlay {
             position: fixed;
             inset: 0;
@@ -73,7 +80,8 @@
             z-index: 200;
         }
 
-        @media screen and (orientation: portrait) {
+        /* Show warning only in portrait on small screens */
+        @media screen and (orientation: portrait) and (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
             #orientation-warning { display: flex; }
         }
 
@@ -83,15 +91,13 @@
             border-radius: 30px;
             border: 2px solid var(--primary);
             text-align: center;
-            width: 100%;
+            width: 90%;
             max-width: 420px;
             box-shadow: 0 0 50px rgba(138, 255, 209, 0.3);
             max-height: 90vh;
             overflow-y: auto;
-            position: relative;
         }
 
-        /* Slime Title Animation */
         .slime-title {
             position: relative;
             font-size: 3rem;
@@ -104,7 +110,6 @@
             display: inline-block;
         }
 
-        /* Goop Drip Effect */
         .slime-title::after {
             content: '';
             position: absolute;
@@ -140,12 +145,11 @@
             padding: 10px 18px; 
             border-radius: 15px; 
             border: 1px solid rgba(138, 255, 209, 0.2); 
-            pointer-events: auto;
             font-size: 0.85rem;
             backdrop-filter: blur(5px);
         }
 
-        .bar-container { width: 120px; height: 10px; background: #111; border-radius: 5px; margin-top: 6px; overflow: hidden; }
+        .bar-container { width: 100px; height: 8px; background: #111; border-radius: 4px; margin-top: 6px; overflow: hidden; }
         #hp-fill { width: 100%; height: 100%; background: var(--health); transition: width 0.3s; }
         #shield-fill { width: 0%; height: 100%; background: var(--powerup); transition: width 0.3s; }
 
@@ -153,27 +157,26 @@
             background: var(--primary);
             color: #000;
             border: none;
-            padding: 14px;
-            font-size: 1rem;
+            padding: 16px;
+            font-size: 1.1rem;
             font-weight: 900;
             border-radius: 12px;
             cursor: pointer;
             width: 100%;
             margin-top: 15px;
             text-transform: uppercase;
-            transition: all 0.2s;
-            -webkit-tap-highlight-color: transparent;
-            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+            touch-action: manipulation;
         }
 
-        button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+        button:active { transform: scale(0.98); }
         button.secondary { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
 
         input, select {
             background: rgba(255,255,255,0.05);
             border: 1px solid var(--primary);
             color: white;
-            padding: 12px;
+            padding: 14px;
             border-radius: 10px;
             width: 100%;
             box-sizing: border-box;
@@ -182,9 +185,6 @@
             font-size: 1rem;
         }
 
-        .setting-group { margin-bottom: 20px; text-align: left; }
-        .setting-group label { display: block; font-size: 0.8rem; opacity: 0.7; margin-bottom: 5px; }
-
         .skin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
         .skin-btn { 
             height: 50px; border: 2px solid transparent; border-radius: 10px; cursor: pointer;
@@ -192,13 +192,12 @@
             font-size: 0.75rem;
             transition: 0.2s;
         }
-        .skin-btn.active { border-color: var(--primary); background: rgba(138, 255, 209, 0.2); transform: scale(1.05); }
-
-        .status-msg { color: var(--danger); font-size: 0.8rem; margin-top: 5px; height: 20px; }
+        .skin-btn.active { border-color: var(--primary); background: rgba(138, 255, 209, 0.2); }
 
         @media (max-width: 600px) {
-            .slime-title { font-size: 2.2rem; }
-            .menu-card { padding: 1.8rem; }
+            .slime-title { font-size: 2rem; }
+            .menu-card { padding: 1.5rem; border-radius: 20px; }
+            .stat-box { padding: 8px 12px; }
         }
     </style>
 </head>
@@ -211,23 +210,20 @@
 <div id="orientation-warning" class="overlay">
     <div class="menu-card">
         <h2 style="color: var(--primary);">ROTATE DEVICE</h2>
-        <p>Please switch to Landscape mode for the best experience.</p>
+        <p>Landscape mode required for cell survival.</p>
         <div style="font-size: 3rem;">🔄</div>
     </div>
 </div>
 
 <div id="game-hud" class="hidden">
     <div class="stat-box">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
-            <div id="hud-name" style="color: var(--primary); font-weight: 900;">PILOT</div>
-            <div id="hud-level" style="opacity: 0.8; font-weight: bold;">LVL 1</div>
-        </div>
+        <div id="hud-name" style="color: var(--primary); font-weight: 900; margin-bottom: 2px;">PILOT</div>
         <div class="bar-container"><div id="hp-fill"></div></div>
         <div class="bar-container" id="shield-container" style="display: none;"><div id="shield-fill"></div></div>
     </div>
     <div class="stat-box" style="text-align: right;">
-        <div style="font-size: 0.65rem; opacity: 0.7; font-weight: bold;">DNA COLLECTED</div>
-        <div id="hud-score" style="font-size: 1.4rem; font-weight: 900;">0 / 250</div>
+        <div id="hud-level" style="font-size: 0.7rem; opacity: 0.8;">STAGE 1</div>
+        <div id="hud-score" style="font-size: 1.2rem; font-weight: 900;">0 / 250</div>
     </div>
 </div>
 
@@ -235,78 +231,66 @@
 <div id="screen-start" class="overlay">
     <div class="menu-card">
         <div class="slime-title">Slime Survival</div>
-        <p style="opacity: 0.6; margin-bottom: 20px; font-weight: bold;">v3.0 - Evolution Overload</p>
+        <p style="opacity: 0.6; margin-bottom: 20px; font-weight: bold;">Evolution Protocol Active</p>
         
-        <input type="text" id="username" placeholder="Enter Username" maxlength="12">
-        <div id="name-error" class="status-msg"></div>
+        <input type="text" id="username" placeholder="Enter Designation" maxlength="12">
+        <div id="name-error" style="color: var(--danger); font-size: 0.8rem; min-height: 20px;"></div>
 
-        <button onclick="startGame()">Initiate Survival</button>
-        <button class="secondary" onclick="toggleSettings(true)">Mutations & Skins</button>
+        <button onclick="startGame()">Commence</button>
+        <button class="secondary" onclick="toggleSettings(true)">Mutation Lab</button>
     </div>
 </div>
 
-<!-- Settings Menu -->
+<!-- Settings -->
 <div id="screen-settings" class="overlay hidden">
     <div class="menu-card">
-        <h2 style="color: var(--primary); margin-top: 0; text-transform: uppercase;">Mutation Lab</h2>
+        <h2 style="color: var(--primary); margin: 0 0 20px 0;">LABORATORY</h2>
         
-        <div class="setting-group">
-            <label>Environment Biome</label>
-            <select id="setting-bg" onchange="updateVisuals()">
-                <option value="sunset">Cyber Sunset</option>
-                <option value="midnight">Midnight Purple</option>
-                <option value="void">Deep Void</option>
-            </select>
+        <select id="setting-bg" onchange="updateVisuals()" style="margin-bottom: 15px;">
+            <option value="sunset">Cyber Sunset</option>
+            <option value="midnight">Midnight Purple</option>
+            <option value="void">Deep Void</option>
+        </select>
+
+        <select id="setting-speed" style="margin-bottom: 20px;">
+            <option value="4">Speed: Slow</option>
+            <option value="6" selected>Speed: Normal</option>
+            <option value="8">Speed: Fast</option>
+        </select>
+
+        <div class="skin-grid">
+            <div class="skin-btn active" onclick="selectSkin('classic', this)" style="background: #8affd1; color: #000;">Classic</div>
+            <div class="skin-btn" onclick="selectSkin('ruby', this)" style="background: #ff4d4d;">Ruby</div>
+            <div class="skin-btn" onclick="selectSkin('gold', this)" style="background: #ffcc00; color: #000;">Gold</div>
         </div>
 
-        <div class="setting-group">
-            <label>Cellular Motor Speed</label>
-            <select id="setting-speed">
-                <option value="4">Relaxed</option>
-                <option value="6" selected>Standard</option>
-                <option value="8">Overclocked</option>
-            </select>
-        </div>
-
-        <div class="setting-group">
-            <label>Visual Skin (Free)</label>
-            <div class="skin-grid">
-                <div class="skin-btn active" onclick="selectSkin('classic', this)" style="background: #8affd1; color: black;">Classic</div>
-                <div class="skin-btn" onclick="selectSkin('ruby', this)" style="background: #ff4d4d;">Ruby</div>
-                <div class="skin-btn" onclick="selectSkin('gold', this)" style="background: #ffcc00; color: black;">Gold</div>
-                <div class="skin-btn" onclick="selectSkin('void', this)" style="background: #220033;">Void</div>
-                <div class="skin-btn" onclick="selectSkin('plasma', this)" style="background: #f0f;">Plasma</div>
-                <div class="skin-btn" onclick="selectSkin('ice', this)" style="background: #4da6ff;">Ice</div>
-            </div>
-        </div>
-
-        <button onclick="toggleSettings(false)">Stabilize Changes</button>
+        <button onclick="toggleSettings(false)">Apply Mutations</button>
     </div>
 </div>
 
-<!-- Level Success Overlay -->
+<!-- Success -->
 <div id="screen-next-level" class="overlay hidden">
     <div class="menu-card">
-        <h1 style="color: var(--primary); font-size: 2.5rem; margin: 0;">STAGE CLEARED</h1>
-        <div style="height: 4px; background: var(--primary); width: 80%; margin: 15px auto; border-radius: 2px;"></div>
-        <p id="level-msg" style="font-weight: bold; font-size: 1.1rem;">Mutation successful. DNA sequence updated.</p>
-        <button onclick="nextLevel()">Begin Next Evolution</button>
+        <h1 style="color: var(--primary); font-size: 2.2rem; margin: 0;">STAGE CLEARED</h1>
+        <div style="height: 3px; background: var(--primary); width: 60%; margin: 15px auto;"></div>
+        <p id="level-msg">DNA sequence upgraded.</p>
+        <button onclick="nextLevel()">Next Evolution</button>
     </div>
 </div>
 
 <div id="screen-gameover" class="overlay hidden">
     <div class="menu-card">
-        <h1 style="color: var(--danger); font-size: 2.5rem;">CELLULAR BURST</h1>
-        <p>Integrity lost. The cycle ends here.</p>
-        <button onclick="location.reload()">Re-Animate</button>
+        <h1 style="color: var(--danger); font-size: 2.2rem;">CELL DEATH</h1>
+        <p>Biological failure detected.</p>
+        <button onclick="location.reload()">Restart</button>
     </div>
 </div>
 
 <div id="screen-victory" class="overlay hidden">
     <div class="menu-card">
-        <h1 style="color: var(--primary); font-size: 2.5rem;">APEX SLIME</h1>
-        <p>You have reached the pinnacle of evolution.</p>
-        <button onclick="location.reload()">Reset Cycle</button>
+        <h1 style="color: var(--primary); font-size: 2.2rem;">APEX PREDATOR</h1>
+        <p>Maximum evolution achieved.</p>
+        <button onclick="location.reload()">Play Again</button>
     </div>
 </div>
 
@@ -316,15 +300,10 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    const BANNED_WORDS = ['fuck', 'shit', 'ass', 'bitch', 'nigger', 'fag', 'pussy', 'dick'];
-    
     const SKINS = {
         classic: { body: '#8affd1', eye: 'black' },
         ruby: { body: '#ff4d4d', eye: 'white' },
-        gold: { body: '#ffcc00', eye: 'black' },
-        void: { body: '#220033', eye: '#8affd1' },
-        plasma: { body: '#f0f', eye: 'white' },
-        ice: { body: '#4da6ff', eye: 'white' }
+        gold: { body: '#ffcc00', eye: 'black' }
     };
 
     let state = {
@@ -336,8 +315,7 @@
         maxLevels: 5,
         skin: 'classic',
         player: {
-            x: 0,
-            y: 0,
+            x: 0, y: 0,
             radius: 18,
             speed: 6,
             targetX: 0,
@@ -345,12 +323,7 @@
             shield: 0,
             boost: 0
         },
-        items: [],
-        enemies: [],
-        powerups: [],
-        particles: [],
-        intervals: [],
-        lastTime: 0
+        items: [], enemies: [], powerups: [], particles: [], intervals: []
     };
 
     function resize() {
@@ -366,21 +339,35 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // Interaction handling
-    const updateTarget = (clientX, clientY) => {
+    // Unified Input Handling (Mouse + Touch)
+    const handleInput = (e) => {
+        if (!state.running) return;
+        
+        let clientX, clientY;
+        if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+            // Prevent default touch behavior (scrolling/zooming)
+            if (e.cancelable) e.preventDefault();
+        } else {
+            clientX = e.clientX;
+            clientY = e.clientY;
+        }
+        
         state.player.targetX = clientX;
         state.player.targetY = clientY;
     };
 
-    window.addEventListener('mousemove', (e) => updateTarget(e.clientX, e.clientY));
-    window.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        const touch = e.touches[0];
-        updateTarget(touch.clientX, touch.clientY);
-    }, { passive: false });
-    window.addEventListener('touchstart', (e) => {
-        const touch = e.touches[0];
-        updateTarget(touch.clientX, touch.clientY);
+    // Events for mouse
+    window.addEventListener('mousemove', handleInput);
+    window.addEventListener('mousedown', handleInput);
+
+    // Events for touch - "Dumping" browser defaults
+    window.addEventListener('touchstart', handleInput, { passive: false });
+    window.addEventListener('touchmove', handleInput, { passive: false });
+    window.addEventListener('touchend', (e) => {
+        // Option: player stops at last touch, or keep moving. We'll keep moving.
+        if (e.cancelable) e.preventDefault();
     }, { passive: false });
 
     function toggleSettings(show) {
@@ -397,16 +384,11 @@
         const bgType = document.getElementById('setting-bg').value;
         const bg = document.getElementById('sunset-bg');
         const sun = document.getElementById('sun');
-
         if (bgType === 'sunset') {
             bg.style.background = "linear-gradient(to bottom, #ff3300 0%, #ff9900 50%, #220033 100%)";
-            sun.style.background = "#ffcc00";
-            sun.style.boxShadow = "0 0 100px #ff3300";
             sun.style.display = "block";
         } else if (bgType === 'midnight') {
             bg.style.background = "linear-gradient(to bottom, #1a0033 0%, #4b0082 50%, #000 100%)";
-            sun.style.background = "#9370db";
-            sun.style.boxShadow = "0 0 100px #4b0082";
             sun.style.display = "block";
         } else {
             bg.style.background = "#050510";
@@ -415,16 +397,9 @@
     }
 
     function startGame() {
-        const nameInput = document.getElementById('username');
-        const name = nameInput.value.trim();
-        const error = document.getElementById('name-error');
-        
+        const name = document.getElementById('username').value.trim();
         if (name.length < 2) {
-            error.innerText = "Biological designation too short!";
-            return;
-        }
-        if (BANNED_WORDS.some(w => name.toLowerCase().includes(w))) {
-            error.innerText = "Designation restricted!";
+            document.getElementById('name-error').innerText = "Name too short!";
             return;
         }
 
@@ -447,24 +422,18 @@
         state.enemies = [];
         state.powerups = [];
         state.goal = 250 + (state.level - 1) * 200;
-        document.getElementById('hud-level').innerText = `LVL ${state.level}`;
+        document.getElementById('hud-level').innerText = `STAGE ${state.level}`;
         
-        clearAllIntervals();
+        state.intervals.forEach(clearInterval);
+        state.intervals = [
+            setInterval(() => spawnItem('nut'), 800 - (state.level * 50)),
+            setInterval(() => spawnItem('heal'), 8000),
+            setInterval(() => spawnEnemy(), 1500 - (state.level * 100)),
+            setInterval(() => spawnPowerup(), 12000)
+        ];
         
         state.running = true;
-        state.lastTime = performance.now();
         gameLoop();
-        
-        // Dynamic spawn rates based on level
-        state.intervals.push(setInterval(() => spawnItem('nutrient'), Math.max(400, 800 - (state.level * 80))));
-        state.intervals.push(setInterval(() => spawnItem('heal'), 7000));
-        state.intervals.push(setInterval(() => spawnEnemy(), Math.max(600, 1500 - (state.level * 150))));
-        state.intervals.push(setInterval(() => spawnPowerup(), 12000));
-    }
-
-    function clearAllIntervals() {
-        state.intervals.forEach(clearInterval);
-        state.intervals = [];
     }
 
     function spawnItem(type) {
@@ -472,8 +441,7 @@
         state.items.push({
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
-            type: type,
-            radius: type === 'nutrient' ? 6 : 10
+            type, radius: type === 'nut' ? 6 : 10
         });
     }
 
@@ -481,22 +449,14 @@
         if (!state.running) return;
         const side = Math.floor(Math.random() * 4);
         let x, y;
-        const margin = 100;
-        if (side === 0) { x = -margin; y = Math.random() * canvas.height; }
-        else if (side === 1) { x = canvas.width + margin; y = Math.random() * canvas.height; }
-        else if (side === 2) { x = Math.random() * canvas.width; y = -margin; }
-        else { x = Math.random() * canvas.width; y = canvas.height + margin; }
-
-        // Enemy Speed logic: Grows with level but stays under player speed
-        const baseEnemySpeed = 2.2 + (state.level * 0.5);
-        const maxEnemyPossible = state.player.speed * 0.85; 
-        const finalSpeed = Math.min(baseEnemySpeed, maxEnemyPossible);
+        if (side === 0) { x = -50; y = Math.random() * canvas.height; }
+        else if (side === 1) { x = canvas.width + 50; y = Math.random() * canvas.height; }
+        else if (side === 2) { x = Math.random() * canvas.width; y = -50; }
+        else { x = Math.random() * canvas.width; y = canvas.height + 50; }
 
         state.enemies.push({
-            x: x,
-            y: y,
-            radius: 14 + (state.level * 2),
-            speed: finalSpeed
+            x, y, radius: 15 + (state.level * 2),
+            speed: Math.min(state.player.speed * 0.8, 2.5 + (state.level * 0.4))
         });
     }
 
@@ -505,8 +465,7 @@
         state.powerups.push({
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
-            type: Math.random() > 0.5 ? 'shield' : 'boost',
-            radius: 12
+            type: Math.random() > 0.5 ? 'shield' : 'boost', radius: 12
         });
     }
 
@@ -514,74 +473,49 @@
         const dx = state.player.targetX - state.player.x;
         const dy = state.player.targetY - state.player.y;
         const dist = Math.sqrt(dx*dx + dy*dy);
-        const currentSpeed = state.player.speed * (state.player.boost > 0 ? 1.8 : 1);
+        const currentSpeed = state.player.speed * (state.player.boost > 0 ? 1.7 : 1);
         
         if (dist > 5) {
             state.player.x += (dx / dist) * currentSpeed;
             state.player.y += (dy / dist) * currentSpeed;
         }
 
-        // Tick down durations
         if (state.player.shield > 0) state.player.shield -= 0.016;
         if (state.player.boost > 0) state.player.boost -= 0.016;
 
-        // Nutrients
-        state.items.forEach((item, i) => {
-            const d = Math.sqrt((item.x - state.player.x)**2 + (item.y - state.player.y)**2);
-            if (d < state.player.radius + item.radius) {
-                if (item.type === 'nutrient') {
-                    state.score += 25;
-                    createParticles(item.x, item.y, 'white');
-                } else {
-                    state.health = Math.min(100, state.health + 20);
-                    createParticles(item.x, item.y, '#4da6ff');
-                }
+        // Collisions
+        state.items.forEach((it, i) => {
+            if (Math.hypot(it.x - state.player.x, it.y - state.player.y) < state.player.radius + it.radius) {
+                if (it.type === 'nut') state.score += 25;
+                else state.health = Math.min(100, state.health + 20);
                 state.items.splice(i, 1);
-                checkScore();
+                checkProgress();
             }
         });
 
-        // Powerups
-        state.powerups.forEach((p, i) => {
-            const d = Math.sqrt((p.x - state.player.x)**2 + (p.y - state.player.y)**2);
-            if (d < state.player.radius + p.radius) {
-                if (p.type === 'shield') state.player.shield = 6;
-                else state.player.boost = 6;
-                createParticles(p.x, p.y, '#f0f');
-                state.powerups.splice(i, 1);
-            }
-        });
-
-        // Enemies
         state.enemies.forEach((en, i) => {
-            const edx = state.player.x - en.x;
-            const edy = state.player.y - en.y;
-            const edist = Math.sqrt(edx*edx + edy*edy);
-            en.x += (edx / edist) * en.speed;
-            en.y += (edy / edist) * en.speed;
+            const edist = Math.hypot(en.x - state.player.x, en.y - state.player.y);
+            en.x += ((state.player.x - en.x) / edist) * en.speed;
+            en.y += ((state.player.y - en.y) / edist) * en.speed;
 
             if (edist < state.player.radius + en.radius) {
-                if (state.player.shield > 0) {
-                    state.player.shield = 0;
-                    createParticles(en.x, en.y, '#f0f');
-                } else {
+                if (state.player.shield > 0) state.player.shield = 0;
+                else {
                     state.health -= 25;
-                    createParticles(en.x, en.y, 'red');
-                    if (state.health <= 0) gameOver();
+                    if (state.health <= 0) { state.running = false; document.getElementById('screen-gameover').classList.remove('hidden'); }
                 }
                 state.enemies.splice(i, 1);
             }
         });
 
-        // Particles
-        state.particles.forEach((p, i) => {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.alpha -= 0.02;
-            if (p.alpha <= 0) state.particles.splice(i, 1);
+        state.powerups.forEach((p, i) => {
+            if (Math.hypot(p.x - state.player.x, p.y - state.player.y) < state.player.radius + p.radius) {
+                if (p.type === 'shield') state.player.shield = 6;
+                else state.player.boost = 6;
+                state.powerups.splice(i, 1);
+            }
         });
 
-        // UI Refresh
         document.getElementById('hud-score').innerText = `${state.score} / ${state.goal}`;
         document.getElementById('hp-fill').style.width = state.health + '%';
         if (state.player.shield > 0) {
@@ -592,14 +526,13 @@
         }
     }
 
-    function checkScore() {
+    function checkProgress() {
         if (state.score >= state.goal) {
             state.running = false;
             if (state.level >= state.maxLevels) {
                 document.getElementById('screen-victory').classList.remove('hidden');
             } else {
                 document.getElementById('screen-next-level').classList.remove('hidden');
-                document.getElementById('level-msg').innerText = `Evolution Stage ${state.level} stabilized. DNA Mutation complete.`;
             }
         }
     }
@@ -610,59 +543,15 @@
         initLevel();
     }
 
-    function gameOver() {
-        state.running = false;
-        document.getElementById('screen-gameover').classList.remove('hidden');
-    }
-
-    function createParticles(x, y, color) {
-        const count = isMobile() ? 8 : 12;
-        for (let i = 0; i < count; i++) {
-            state.particles.push({
-                x, y,
-                vx: (Math.random() - 0.5) * 14,
-                vy: (Math.random() - 0.5) * 14,
-                alpha: 1,
-                color: color
-            });
-        }
-    }
-
-    function isMobile() {
-        return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    }
-
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Visual Background Grid
-        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-        ctx.lineWidth = 1;
-        const step = isMobile() ? 50 : 80;
-        for(let x=0; x<canvas.width; x+=step) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
-        for(let y=0; y<canvas.height; y+=step) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
-
-        // Items
+        
+        // Nutrients
         state.items.forEach(it => {
             ctx.beginPath();
             ctx.arc(it.x, it.y, it.radius, 0, Math.PI*2);
-            ctx.fillStyle = it.type === 'nutrient' ? 'white' : '#4da6ff';
-            ctx.shadowBlur = it.radius * 2;
-            ctx.shadowColor = ctx.fillStyle;
+            ctx.fillStyle = it.type === 'nut' ? 'white' : '#4da6ff';
             ctx.fill();
-        });
-
-        // Powerups
-        state.powerups.forEach(p => {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
-            ctx.fillStyle = '#f0f';
-            ctx.shadowBlur = 15;
-            ctx.fill();
-            ctx.fillStyle = 'white';
-            ctx.font = 'bold 11px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(p.type === 'shield' ? 'S' : 'B', p.x, p.y + 4);
         });
 
         // Enemies
@@ -670,30 +559,8 @@
             ctx.beginPath();
             ctx.arc(en.x, en.y, en.radius, 0, Math.PI*2);
             ctx.fillStyle = '#ff4d4d';
-            ctx.shadowBlur = 20;
-            ctx.shadowColor = 'red';
-            ctx.fill();
-            ctx.strokeStyle = '#ff0000';
-            ctx.lineWidth = 2;
-            for(let i=0; i<8; i++) {
-                const a = (i/8) * Math.PI * 2;
-                ctx.beginPath();
-                ctx.moveTo(en.x, en.y);
-                ctx.lineTo(en.x + Math.cos(a)*(en.radius+6), en.y + Math.sin(a)*(en.radius+6));
-                ctx.stroke();
-            }
-        });
-
-        // Particles
-        state.particles.forEach(p => {
-            ctx.globalAlpha = p.alpha;
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 2, 0, Math.PI*2);
             ctx.fill();
         });
-        ctx.globalAlpha = 1.0;
-        ctx.shadowBlur = 0;
 
         // Player
         const skin = SKINS[state.skin];
@@ -702,37 +569,22 @@
         
         if (state.player.shield > 0) {
             ctx.beginPath();
-            ctx.arc(0, 0, state.player.radius + 12, 0, Math.PI*2);
-            ctx.strokeStyle = 'rgba(255, 0, 255, ' + (state.player.shield/6) + ')';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([5, 5]);
+            ctx.arc(0, 0, state.player.radius + 10, 0, Math.PI*2);
+            ctx.strokeStyle = '#f0f';
+            ctx.lineWidth = 3;
             ctx.stroke();
-            ctx.setLineDash([]);
         }
 
         ctx.beginPath();
         ctx.arc(0, 0, state.player.radius, 0, Math.PI*2);
         ctx.fillStyle = skin.body;
-        ctx.shadowBlur = 20;
-        ctx.shadowColor = skin.body;
         ctx.fill();
-
-        ctx.shadowBlur = 0;
+        
         ctx.fillStyle = skin.eye;
         ctx.beginPath();
-        ctx.arc(-6, -4, 3, 0, Math.PI*2);
-        ctx.arc(6, -4, 3, 0, Math.PI*2);
+        ctx.arc(-5, -4, 2.5, 0, Math.PI*2);
+        ctx.arc(5, -4, 2.5, 0, Math.PI*2);
         ctx.fill();
-        
-        if (state.player.boost > 0) {
-            ctx.fillStyle = '#f0f';
-            ctx.beginPath();
-            ctx.moveTo(-10, 15);
-            ctx.lineTo(0, 25 + Math.random()*10);
-            ctx.lineTo(10, 15);
-            ctx.fill();
-        }
-        
         ctx.restore();
     }
 
@@ -743,7 +595,6 @@
         requestAnimationFrame(gameLoop);
     }
 
-    // Auto-update visuals on load
     window.onload = updateVisuals;
 </script>
 </body>
