@@ -11,6 +11,7 @@
             --danger: #ff4d4d;
             --health: #4da6ff;
             --powerup: #f0f;
+            --super: #ffff00;
             --ui-bg: rgba(10, 10, 30, 0.95);
         }
 
@@ -24,10 +25,10 @@
             background: #0a0a1a; 
             font-family: 'Segoe UI', system-ui, sans-serif; 
             color: white; 
-            touch-action: none; /* Critical: Disables browser pan/zoom */
+            touch-action: none;
             -webkit-user-select: none;
             user-select: none;
-            position: fixed; /* Lock viewport */
+            position: fixed;
         }
 
         #sunset-bg {
@@ -72,7 +73,6 @@
 
         .hidden { display: none !important; }
 
-        /* Orientation Warning */
         #orientation-warning {
             display: none;
             text-align: center;
@@ -80,28 +80,27 @@
             z-index: 200;
         }
 
-        /* Show warning only in portrait on small screens */
         @media screen and (orientation: portrait) and (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
             #orientation-warning { display: flex; }
         }
 
         .menu-card {
             background: var(--ui-bg);
-            padding: 2.5rem;
+            padding: 2rem;
             border-radius: 30px;
             border: 2px solid var(--primary);
             text-align: center;
             width: 90%;
-            max-width: 420px;
+            max-width: 480px;
             box-shadow: 0 0 50px rgba(138, 255, 209, 0.3);
             max-height: 90vh;
             overflow-y: auto;
-            pointer-events: auto; /* Ensure card captures events */
+            pointer-events: auto;
         }
 
         .slime-title {
             position: relative;
-            font-size: 3rem;
+            font-size: 2.5rem;
             font-weight: 900;
             color: var(--neon-slime);
             text-transform: uppercase;
@@ -153,22 +152,23 @@
         .bar-container { width: 100px; height: 8px; background: #111; border-radius: 4px; margin-top: 6px; overflow: hidden; }
         #hp-fill { width: 100%; height: 100%; background: var(--health); transition: width 0.3s; }
         #shield-fill { width: 0%; height: 100%; background: var(--powerup); transition: width 0.3s; }
+        #kill-fill { width: 0%; height: 100%; background: var(--super); transition: width 0.3s; }
 
         button {
             background: var(--primary);
             color: #000;
             border: none;
-            padding: 16px;
-            font-size: 1.1rem;
+            padding: 14px;
+            font-size: 1rem;
             font-weight: 900;
             border-radius: 12px;
             cursor: pointer;
             width: 100%;
-            margin-top: 15px;
+            margin-top: 10px;
             text-transform: uppercase;
             transition: transform 0.1s;
             touch-action: manipulation;
-            pointer-events: auto; /* Explicitly allow pointer events */
+            pointer-events: auto;
         }
 
         button:active { transform: scale(0.98); }
@@ -178,7 +178,7 @@
             background: rgba(255,255,255,0.05);
             border: 1px solid var(--primary);
             color: white;
-            padding: 14px;
+            padding: 12px;
             border-radius: 10px;
             width: 100%;
             box-sizing: border-box;
@@ -188,20 +188,22 @@
             pointer-events: auto;
         }
 
-        .skin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+        .skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
         .skin-btn { 
-            height: 50px; border: 2px solid transparent; border-radius: 10px; cursor: pointer;
+            height: 44px; border: 2px solid transparent; border-radius: 8px; cursor: pointer;
             display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1);
-            font-size: 0.75rem;
+            font-size: 0.65rem;
             transition: 0.2s;
             pointer-events: auto;
+            overflow: hidden;
+            text-align: center;
+            line-height: 1;
         }
         .skin-btn.active { border-color: var(--primary); background: rgba(138, 255, 209, 0.2); }
 
         @media (max-width: 600px) {
-            .slime-title { font-size: 2rem; }
-            .menu-card { padding: 1.5rem; border-radius: 20px; }
-            .stat-box { padding: 8px 12px; }
+            .slime-title { font-size: 1.8rem; }
+            .menu-card { padding: 1.2rem; }
         }
     </style>
 </head>
@@ -224,6 +226,7 @@
         <div id="hud-name" style="color: var(--primary); font-weight: 900; margin-bottom: 2px;">PILOT</div>
         <div class="bar-container"><div id="hp-fill"></div></div>
         <div class="bar-container" id="shield-container" style="display: none;"><div id="shield-fill"></div></div>
+        <div class="bar-container" id="kill-container" style="display: none;"><div id="kill-fill"></div></div>
     </div>
     <div class="stat-box" style="text-align: right;">
         <div id="hud-level" style="font-size: 0.7rem; opacity: 0.8;">STAGE 1</div>
@@ -231,11 +234,10 @@
     </div>
 </div>
 
-<!-- Main Menu -->
 <div id="screen-start" class="overlay">
     <div class="menu-card">
         <div class="slime-title">Slime Survival</div>
-        <p style="opacity: 0.6; margin-bottom: 20px; font-weight: bold;">Evolution Protocol Active</p>
+        <p style="opacity: 0.6; margin-bottom: 15px; font-weight: bold;">Evolution Protocol Active</p>
         
         <input type="text" id="username" placeholder="Enter Designation" maxlength="12">
         <div id="name-error" style="color: var(--danger); font-size: 0.8rem; min-height: 20px;"></div>
@@ -245,18 +247,17 @@
     </div>
 </div>
 
-<!-- Settings -->
 <div id="screen-settings" class="overlay hidden">
     <div class="menu-card">
-        <h2 style="color: var(--primary); margin: 0 0 20px 0;">LABORATORY</h2>
+        <h2 style="color: var(--primary); margin: 0 0 15px 0;">LABORATORY</h2>
         
-        <select id="setting-bg" onchange="updateVisuals()" style="margin-bottom: 15px;">
+        <select id="setting-bg" onchange="updateVisuals()" style="margin-bottom: 10px;">
             <option value="sunset">Cyber Sunset</option>
             <option value="midnight">Midnight Purple</option>
             <option value="void">Deep Void</option>
         </select>
 
-        <select id="setting-speed" style="margin-bottom: 20px;">
+        <select id="setting-speed">
             <option value="4">Speed: Slow</option>
             <option value="6" selected>Speed: Normal</option>
             <option value="8">Speed: Fast</option>
@@ -266,13 +267,21 @@
             <div class="skin-btn active" onclick="selectSkin('classic', this)" style="background: #8affd1; color: #000;">Classic</div>
             <div class="skin-btn" onclick="selectSkin('ruby', this)" style="background: #ff4d4d;">Ruby</div>
             <div class="skin-btn" onclick="selectSkin('gold', this)" style="background: #ffcc00; color: #000;">Gold</div>
+            <div class="skin-btn" onclick="selectSkin('holo', this)" style="background: linear-gradient(45deg, #0ff, #f0f, #fff);">Holo</div>
+            <div class="skin-btn" onclick="selectSkin('rainbow', this)" style="background: linear-gradient(to right, red, orange, yellow, green, blue, violet);">Rainb.</div>
+            <div class="skin-btn" onclick="selectSkin('green', this)" style="background: #00ff00; color: #000;">Green</div>
+            <div class="skin-btn" onclick="selectSkin('camo', this)" style="background: #4b5320;">Camo</div>
+            <div class="skin-btn" onclick="selectSkin('snake', this)" style="background: #228b22;">Snake</div>
+            <div class="skin-btn" onclick="selectSkin('skeleton', this)" style="background: #eee; color: #000;">Skelly</div>
+            <div class="skin-btn" onclick="selectSkin('heart', this)" style="background: #ff69b4;">Heart</div>
+            <div class="skin-btn" onclick="selectSkin('bunny', this)" style="background: #fff; color: #000;">Bunny</div>
+            <div class="skin-btn" onclick="selectSkin('fox', this)" style="background: #ff8c00;">Fox</div>
         </div>
 
-        <button onclick="toggleSettings(false)">Apply Mutations</button>
+        <button onclick="toggleSettings(false)" style="margin-top: 20px;">Apply Mutations</button>
     </div>
 </div>
 
-<!-- Success -->
 <div id="screen-next-level" class="overlay hidden">
     <div class="menu-card">
         <h1 style="color: var(--primary); font-size: 2.2rem; margin: 0;">STAGE CLEARED</h1>
@@ -304,10 +313,34 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playDing() {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1760, audioCtx.currentTime + 0.05);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+    }
+
     const SKINS = {
         classic: { body: '#8affd1', eye: 'black' },
         ruby: { body: '#ff4d4d', eye: 'white' },
-        gold: { body: '#ffcc00', eye: 'black' }
+        gold: { body: '#ffcc00', eye: 'black' },
+        holo: { body: 'holographic', eye: 'white' },
+        rainbow: { body: 'rainbow', eye: 'white' },
+        green: { body: '#00ff00', eye: 'black' },
+        camo: { body: '#4b5320', eye: '#222', pattern: 'camo' },
+        snake: { body: '#228b22', eye: 'yellow', pattern: 'snake' },
+        skeleton: { body: '#eee', eye: 'black', pattern: 'bones' },
+        heart: { body: '#ff69b4', eye: 'white', shape: 'heart' },
+        bunny: { body: '#fff', eye: 'black', shape: 'bunny' },
+        fox: { body: '#ff8c00', eye: 'black', shape: 'fox' }
     };
 
     let state = {
@@ -318,6 +351,7 @@
         level: 1,
         maxLevels: 5,
         skin: 'classic',
+        hue: 0,
         player: {
             x: 0, y: 0,
             radius: 18,
@@ -325,7 +359,8 @@
             targetX: 0,
             targetY: 0,
             shield: 0,
-            boost: 0
+            boost: 0,
+            killMode: 0
         },
         items: [], enemies: [], powerups: [], particles: [], intervals: []
     };
@@ -343,35 +378,26 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // Unified Input Handling (Mouse + Touch)
     const handleInput = (e) => {
-        // If the click/touch is on a UI element, don't update player target
         if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.classList.contains('skin-btn')) {
             return;
         }
-
         if (!state.running) return;
-        
         let clientX, clientY;
         if (e.touches && e.touches.length > 0) {
             clientX = e.touches[0].clientX;
             clientY = e.touches[0].clientY;
-            // Prevent default touch behavior (scrolling/zooming) on canvas area
             if (e.cancelable) e.preventDefault();
         } else {
             clientX = e.clientX;
             clientY = e.clientY;
         }
-        
         state.player.targetX = clientX;
         state.player.targetY = clientY;
     };
 
-    // Events for mouse
     window.addEventListener('mousemove', handleInput);
     window.addEventListener('mousedown', handleInput);
-
-    // Events for touch - "Dumping" browser defaults
     window.addEventListener('touchstart', handleInput, { passive: false });
     window.addEventListener('touchmove', handleInput, { passive: false });
     window.addEventListener('touchend', (e) => {
@@ -410,12 +436,11 @@
             document.getElementById('name-error').innerText = "Name too short!";
             return;
         }
-
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         state.player.speed = parseInt(document.getElementById('setting-speed').value);
         document.getElementById('hud-name').innerText = name.toUpperCase();
         document.getElementById('screen-start').classList.add('hidden');
         document.getElementById('game-hud').classList.remove('hidden');
-        
         initLevel();
     }
 
@@ -437,7 +462,7 @@
             setInterval(() => spawnItem('nut'), 800 - (state.level * 50)),
             setInterval(() => spawnItem('heal'), 8000),
             setInterval(() => spawnEnemy(), 1500 - (state.level * 100)),
-            setInterval(() => spawnPowerup(), 12000)
+            setInterval(() => spawnPowerup(), 10000)
         ];
         
         state.running = true;
@@ -470,14 +495,20 @@
 
     function spawnPowerup() {
         if (!state.running) return;
+        const r = Math.random();
+        let type = 'shield';
+        if (r > 0.66) type = 'kill';
+        else if (r > 0.33) type = 'boost';
+
         state.powerups.push({
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
-            type: Math.random() > 0.5 ? 'shield' : 'boost', radius: 12
+            type, radius: 12
         });
     }
 
     function update() {
+        state.hue = (state.hue + 2) % 360;
         const dx = state.player.targetX - state.player.x;
         const dy = state.player.targetY - state.player.y;
         const dist = Math.sqrt(dx*dx + dy*dy);
@@ -490,12 +521,14 @@
 
         if (state.player.shield > 0) state.player.shield -= 0.016;
         if (state.player.boost > 0) state.player.boost -= 0.016;
+        if (state.player.killMode > 0) state.player.killMode -= 0.016;
 
-        // Collisions
         state.items.forEach((it, i) => {
             if (Math.hypot(it.x - state.player.x, it.y - state.player.y) < state.player.radius + it.radius) {
-                if (it.type === 'nut') state.score += 25;
-                else state.health = Math.min(100, state.health + 20);
+                if (it.type === 'nut') {
+                    state.score += 25;
+                    playDing();
+                } else state.health = Math.min(100, state.health + 20);
                 state.items.splice(i, 1);
                 checkProgress();
             }
@@ -507,31 +540,38 @@
             en.y += ((state.player.y - en.y) / edist) * en.speed;
 
             if (edist < state.player.radius + en.radius) {
-                if (state.player.shield > 0) state.player.shield = 0;
-                else {
+                if (state.player.killMode > 0) {
+                    state.score += 50;
+                    state.enemies.splice(i, 1);
+                    checkProgress();
+                } else if (state.player.shield > 0) {
+                    state.player.shield = 0;
+                    state.enemies.splice(i, 1);
+                } else {
                     state.health -= 25;
+                    state.enemies.splice(i, 1);
                     if (state.health <= 0) { state.running = false; document.getElementById('screen-gameover').classList.remove('hidden'); }
                 }
-                state.enemies.splice(i, 1);
             }
         });
 
         state.powerups.forEach((p, i) => {
             if (Math.hypot(p.x - state.player.x, p.y - state.player.y) < state.player.radius + p.radius) {
                 if (p.type === 'shield') state.player.shield = 6;
-                else state.player.boost = 6;
+                else if (p.type === 'boost') state.player.boost = 6;
+                else if (p.type === 'kill') state.player.killMode = 10;
                 state.powerups.splice(i, 1);
             }
         });
 
         document.getElementById('hud-score').innerText = `${state.score} / ${state.goal}`;
         document.getElementById('hp-fill').style.width = state.health + '%';
-        if (state.player.shield > 0) {
-            document.getElementById('shield-container').style.display = 'block';
-            document.getElementById('shield-fill').style.width = (state.player.shield / 6) * 100 + '%';
-        } else {
-            document.getElementById('shield-container').style.display = 'none';
-        }
+        
+        document.getElementById('shield-container').style.display = state.player.shield > 0 ? 'block' : 'none';
+        if (state.player.shield > 0) document.getElementById('shield-fill').style.width = (state.player.shield / 6) * 100 + '%';
+        
+        document.getElementById('kill-container').style.display = state.player.killMode > 0 ? 'block' : 'none';
+        if (state.player.killMode > 0) document.getElementById('kill-fill').style.width = (state.player.killMode / 10) * 100 + '%';
     }
 
     function checkProgress() {
@@ -554,7 +594,6 @@
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
-        // Nutrients
         state.items.forEach(it => {
             ctx.beginPath();
             ctx.arc(it.x, it.y, it.radius, 0, Math.PI*2);
@@ -562,31 +601,93 @@
             ctx.fill();
         });
 
-        // Enemies
         state.enemies.forEach(en => {
             ctx.beginPath();
             ctx.arc(en.x, en.y, en.radius, 0, Math.PI*2);
-            ctx.fillStyle = '#ff4d4d';
+            ctx.fillStyle = state.player.killMode > 0 ? 'rgba(255,255,255,0.5)' : '#ff4d4d';
             ctx.fill();
         });
 
-        // Player
+        state.powerups.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+            ctx.fillStyle = p.type === 'kill' ? '#ffff00' : (p.type === 'shield' ? '#f0f' : '#0ff');
+            ctx.fill();
+        });
+
         const skin = SKINS[state.skin];
         ctx.save();
         ctx.translate(state.player.x, state.player.y);
         
-        if (state.player.shield > 0) {
+        if (state.player.killMode > 0) {
             ctx.beginPath();
-            ctx.arc(0, 0, state.player.radius + 10, 0, Math.PI*2);
-            ctx.strokeStyle = '#f0f';
-            ctx.lineWidth = 3;
+            ctx.arc(0, 0, state.player.radius + 15, 0, Math.PI*2);
+            ctx.strokeStyle = `hsla(${state.hue}, 100%, 50%, 0.8)`;
+            ctx.lineWidth = 4;
             ctx.stroke();
         }
 
-        ctx.beginPath();
-        ctx.arc(0, 0, state.player.radius, 0, Math.PI*2);
-        ctx.fillStyle = skin.body;
-        ctx.fill();
+        if (state.player.shield > 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, state.player.radius + 8, 0, Math.PI*2);
+            ctx.strokeStyle = '#f0f';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // Body Rendering Logic
+        let bodyColor = skin.body;
+        if (bodyColor === 'holographic') {
+            const grad = ctx.createLinearGradient(-20, -20, 20, 20);
+            grad.addColorStop(0, '#0ff');
+            grad.addColorStop(0.5, '#f0f');
+            grad.addColorStop(1, '#fff');
+            bodyColor = grad;
+        } else if (bodyColor === 'rainbow') {
+            bodyColor = `hsl(${state.hue}, 80%, 60%)`;
+        }
+
+        ctx.fillStyle = bodyColor;
+
+        if (skin.shape === 'heart') {
+            ctx.beginPath();
+            ctx.moveTo(0, 10);
+            ctx.bezierCurveTo(-15, -5, -15, -15, 0, -15);
+            ctx.bezierCurveTo(15, -15, 15, -5, 0, 10);
+            ctx.fill();
+        } else if (skin.shape === 'bunny') {
+            ctx.beginPath();
+            ctx.ellipse(-8, -18, 5, 12, 0, 0, Math.PI*2);
+            ctx.ellipse(8, -18, 5, 12, 0, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, state.player.radius, 0, Math.PI*2); ctx.fill();
+        } else if (skin.shape === 'fox') {
+            ctx.beginPath();
+            ctx.moveTo(-15, -10); ctx.lineTo(-18, -25); ctx.lineTo(-5, -15);
+            ctx.moveTo(15, -10); ctx.lineTo(18, -25); ctx.lineTo(5, -15);
+            ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, state.player.radius, 0, Math.PI*2); ctx.fill();
+        } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, state.player.radius, 0, Math.PI*2);
+            ctx.fill();
+            
+            if (skin.pattern === 'camo') {
+                ctx.fillStyle = '#2d3310';
+                ctx.beginPath(); ctx.arc(5, 5, 6, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(-8, -2, 4, 0, Math.PI*2); ctx.fill();
+            } else if (skin.pattern === 'snake') {
+                ctx.strokeStyle = '#004d00';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke();
+            } else if (skin.pattern === 'bones') {
+                ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(-10, -5); ctx.lineTo(10, 5); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(10, -5); ctx.lineTo(-10, 5); ctx.stroke();
+            }
+        }
         
         ctx.fillStyle = skin.eye;
         ctx.beginPath();
@@ -603,11 +704,10 @@
         requestAnimationFrame(gameLoop);
     }
 
-    // Attach touchstart handlers to all buttons to bypass click delay and event interference
-    document.querySelectorAll('button').forEach(btn => {
+    document.querySelectorAll('button, .skin-btn').forEach(btn => {
         btn.addEventListener('touchstart', (e) => {
-            e.stopPropagation(); // Stop movement handler from firing
-            btn.click(); // Trigger the standard onclick
+            e.stopPropagation();
+            btn.click();
         }, { passive: true });
     });
 
