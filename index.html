@@ -96,6 +96,7 @@
             box-shadow: 0 0 50px rgba(138, 255, 209, 0.3);
             max-height: 90vh;
             overflow-y: auto;
+            pointer-events: auto; /* Ensure card captures events */
         }
 
         .slime-title {
@@ -167,6 +168,7 @@
             text-transform: uppercase;
             transition: transform 0.1s;
             touch-action: manipulation;
+            pointer-events: auto; /* Explicitly allow pointer events */
         }
 
         button:active { transform: scale(0.98); }
@@ -183,6 +185,7 @@
             text-align: center;
             margin-bottom: 10px;
             font-size: 1rem;
+            pointer-events: auto;
         }
 
         .skin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
@@ -191,6 +194,7 @@
             display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1);
             font-size: 0.75rem;
             transition: 0.2s;
+            pointer-events: auto;
         }
         .skin-btn.active { border-color: var(--primary); background: rgba(138, 255, 209, 0.2); }
 
@@ -341,13 +345,18 @@
 
     // Unified Input Handling (Mouse + Touch)
     const handleInput = (e) => {
+        // If the click/touch is on a UI element, don't update player target
+        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.classList.contains('skin-btn')) {
+            return;
+        }
+
         if (!state.running) return;
         
         let clientX, clientY;
         if (e.touches && e.touches.length > 0) {
             clientX = e.touches[0].clientX;
             clientY = e.touches[0].clientY;
-            // Prevent default touch behavior (scrolling/zooming)
+            // Prevent default touch behavior (scrolling/zooming) on canvas area
             if (e.cancelable) e.preventDefault();
         } else {
             clientX = e.clientX;
@@ -366,8 +375,7 @@
     window.addEventListener('touchstart', handleInput, { passive: false });
     window.addEventListener('touchmove', handleInput, { passive: false });
     window.addEventListener('touchend', (e) => {
-        // Option: player stops at last touch, or keep moving. We'll keep moving.
-        if (e.cancelable) e.preventDefault();
+        if (e.target === canvas && e.cancelable) e.preventDefault();
     }, { passive: false });
 
     function toggleSettings(show) {
@@ -594,6 +602,14 @@
         draw();
         requestAnimationFrame(gameLoop);
     }
+
+    // Attach touchstart handlers to all buttons to bypass click delay and event interference
+    document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('touchstart', (e) => {
+            e.stopPropagation(); // Stop movement handler from firing
+            btn.click(); // Trigger the standard onclick
+        }, { passive: true });
+    });
 
     window.onload = updateVisuals;
 </script>
